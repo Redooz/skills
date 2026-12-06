@@ -1,0 +1,25 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Engineering & Code Review",
+      "description": "Stacked-PR spec delivery, local multi-agent review, independent finding validation, clean coordinators, and comment elimination.",
+      "skills": [
+        "deliver-spec",
+        "local-review",
+        "validate-review",
+        "clean-coordinator",
+        "delete-comment"
+      ]
+    },
+    {
+      "title": "AI Evals & Reliability",
+      "description": "Trace-based LLM error analysis, semantic grader threshold calibration, and pass^k reliability measurement.",
+      "skills": [
+        "eval-diagnosis",
+        "grader-calibration",
+        "pass-k-reliability"
+      ]
+    }
+  ]
+}

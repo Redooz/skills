@@ -1,0 +1,45 @@
+# Redooz Agent Skills
+
+Repo-agnostic skills for coding agents covering stacked-PR spec delivery, local multi-agent code review, clean module coordination, comment elimination, and AI evaluation methodology.
+
+## Install
+
+Install all skills globally:
+
+```bash
+npx skills add Redooz/skills -g
+```
+
+Install a single skill:
+
+```bash
+npx skills add Redooz/skills --skill local-review
+```
+
+## Included Skills
+
+### Engineering & Code Review
+
+| Skill | Invocation | Purpose |
+| --- | --- | --- |
+| [`deliver-spec`](./skills/deliver-spec/SKILL.md) | User-invoked (`/deliver-spec`) | Deliver a spec as stacked PRs (one PR per deliverable), composing TDD, clean coordinators, local multi-agent review, and PR drafting with human approval between layers. |
+| [`local-review`](./skills/local-review/SKILL.md) | Model- or user-invoked | Local multi-agent code review with configurable `N` parallel fresh-context reviewers, an independent verifier pass to drop false positives, and a 3-round diff-only convergence loop. |
+| [`validate-review`](./skills/validate-review/SKILL.md) | Model- or user-invoked | Verify PR or code-review findings in a fresh context-less read-only subagent (`valid` / `partly` / `invalid`) before fixing in a separate context and replying with evidence. |
+| [`clean-coordinator`](./skills/clean-coordinator/SKILL.md) | Model- or user-invoked | Structure or refactor orchestration entrypoints (`execute`, `apply`, handlers) so they read on one screen as named domain steps. |
+| [`delete-comment`](./skills/delete-comment/SKILL.md) | Model- or user-invoked | Audit, classify, and eliminate code comments (tautologies, stale notes, excuses, and decision records) across target files while preserving knowledge in issues or ADRs. |
+
+### AI Evals & Reliability
+
+| Skill | Invocation | Purpose |
+| --- | --- | --- |
+| [`eval-diagnosis`](./skills/eval-diagnosis/SKILL.md) | Model- or user-invoked | Trace-based error analysis (Three Gulfs, open/axial coding, saturation, evaluator design, analyse-measure-improve loop) before changing prompts or architecture. |
+| [`grader-calibration`](./skills/grader-calibration/SKILL.md) | Model- or user-invoked | Choose, tune, and validate semantic grader thresholds against human labels with cost-of-error, precision/recall minimums, k-fold selection, and holdout verification. |
+| [`pass-k-reliability`](./skills/pass-k-reliability/SKILL.md) | Model- or user-invoked | Measure and report repeated-trial reliability with `pass^k` alongside `pass^1` per task and segment. |
+
+## Optional Machine-Local Review Backend
+
+`local-review` and `validate-review` default to the active harness's native read-only subagents and stay completely harness-agnostic. To route reviewers and verifiers through a specific local runner, model, or built-in review command on one machine without modifying the skills, create `~/.agents/review-backend.md` locally.
+
+## License
+
+[MIT](./LICENSE)
