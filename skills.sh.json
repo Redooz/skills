@@ -3,7 +3,7 @@
   "groupings": [
     {
       "title": "Engineering & Code Review",
-      "description": "Stacked-PR spec delivery, local multi-agent review, independent finding validation, clean coordinators, and comment elimination.",
+      "description": "Extension pack for mattpocock/skills: stacked-PR spec delivery, local multi-agent review, independent finding validation, clean coordinators, and comment elimination.",
       "skills": [
         "deliver-spec",
         "local-review",
@@ -14,7 +14,7 @@
     },
     {
       "title": "AI Evals & Reliability",
-      "description": "Trace-based LLM error analysis, semantic grader threshold calibration, and pass^k reliability measurement.",
+      "description": "Standalone eval skills for trace-based LLM error analysis, semantic grader threshold calibration, and pass^k reliability measurement.",
       "skills": [
         "eval-diagnosis",
         "grader-calibration",
