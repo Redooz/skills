@@ -1,6 +1,6 @@
 ---
 name: deliver-spec
-description: Deliver a spec as a stacked set of PRs (one PR per deliverable), composing TDD, clean coordinators, local multi-agent review, and PR drafting with human approval between layers.
+description: Deliver a spec as a stacked set of PRs (one PR per deliverable), composing TDD, mutation testing, clean coordinators, local multi-agent review, and PR drafting with human approval between layers.
 disable-model-invocation: true
 ---
 
@@ -39,29 +39,37 @@ Follow every coding standard in `AGENTS.md` / `CLAUDE.md`, run the repo's full v
 
 _Done when:_ the deliverable meets its acceptance criteria, all local verification checks pass, and changes are committed on the branch.
 
-## 4. Run local multi-agent review
+## 4. Run mutation testing
+
+Whenever `D<k>` adds or modifies unit-testable production code or unit tests, invoke **`mutation-testing`** scoped to the diff against `<parent-branch>`. Keep every configured threshold intact and commit any strengthened tests or dead-code simplifications on the branch.
+
+If `D<k>` changes no unit-testable code (for example, docs or schema-only work), note the skip and continue.
+
+_Done when:_ diff-scoped mutation testing meets the repo's gate (or is cleanly skipped for non-unit-testable changes) and updates are committed on the branch.
+
+## 5. Run local multi-agent review
 
 Invoke **`local-review`** against `<parent-branch>` with the chosen **`N`** reviewers. Let it run parallel fresh-context hunters, independent verification, separate-context fixes, and diff-only convergence (capped at 3 rounds).
 
-If `local-review` stops at the 3-round cap with unresolved `Important` findings, pause and surface them to the user before opening a PR.
+If `local-review` stops at the 3-round cap with unresolved `Important` findings, pause and surface them to the user before opening a PR. If `local-review` modifies production code or unit tests, re-run `mutation-testing` on the diff before opening the PR.
 
 _Done when:_ `local-review` converges cleanly and verification checks pass on the branch head.
 
-## 5. Open or update the stacked PR (never merge)
+## 6. Open or update the stacked PR (never merge)
 
 Push the deliverable branch and invoke **`pr`** to write the PR body, including:
 
 - Stack position and parent (`Stack: D<k> of D<total>`, base: `<parent-branch>`)
 - Ticket / spec references
-- Verification commands, `local-review` summary, risk tier, and rollback note
+- Verification commands, `mutation-testing` score (`killed / lived / efficacy %`), `local-review` summary, risk tier, and rollback note
 
 Open (or update) the PR targeting `<parent-branch>`. When external or human review comments arrive later on any PR in the stack, invoke **`validate-review`** to verify, fix minimally, restack downstream branches if needed, and reply with evidence.
 
 _Done when:_ the stacked PR is open/updated against `<parent-branch>` with full verification evidence.
 
-## 6. Stop for explicit human approval
+## 7. Stop for explicit human approval
 
-Report the PR link, stack progress (`D<k>` of `D<total>`), and `local-review` evidence summary, then **stop and wait for explicit user approval** before starting `D<k+1>`.
+Report the PR link, stack progress (`D<k>` of `D<total>`), `mutation-testing` score, and `local-review` evidence summary, then **stop and wait for explicit user approval** before starting `D<k+1>`.
 
 Leave every merge to the user—approval to begin the next deliverable is never permission to merge.
 

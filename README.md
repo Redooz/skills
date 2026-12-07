@@ -1,6 +1,6 @@
 # Redooz Agent Skills
 
-Repo-agnostic skills for coding agents: an **extension pack for [`mattpocock/skills`](https://github.com/mattpocock/skills)** (stacked-PR delivery, local multi-agent code review, independent finding validation, coordinator refactoring, and comment elimination) plus **standalone AI evaluation & reliability skills**.
+Repo-agnostic skills for coding agents: an **extension pack for [`mattpocock/skills`](https://github.com/mattpocock/skills)** (stacked-PR delivery, mutation testing, local multi-agent code review, independent finding validation, coordinator refactoring, and comment elimination) plus **standalone AI evaluation & reliability skills**.
 
 ## Install
 
@@ -32,7 +32,8 @@ The **AI Evals & Reliability** skills (`eval-diagnosis`, `grader-calibration`, `
 
 | Skill | Invocation | Purpose |
 | --- | --- | --- |
-| [`deliver-spec`](./skills/deliver-spec/SKILL.md) | User-invoked (`/deliver-spec`) | Deliver a spec as stacked PRs (one PR per deliverable), composing TDD, clean coordinators, local multi-agent review, and PR drafting with human approval between layers. |
+| [`deliver-spec`](./skills/deliver-spec/SKILL.md) | User-invoked (`/deliver-spec`) | Deliver a spec as stacked PRs (one PR per deliverable), composing TDD, mutation testing, clean coordinators, local multi-agent review, and PR drafting with human approval between layers. |
+| [`mutation-testing`](./skills/mutation-testing/SKILL.md) | Model- or user-invoked | Mutation-test unit tests (`gremlins`, `stryker`, `mutmut`), triage surviving mutants at public seams (`Test gap`, `Dead code`, `Equivalent mutant`), and enforce efficacy thresholds. |
 | [`local-review`](./skills/local-review/SKILL.md) | Model- or user-invoked | Local multi-agent code review with configurable `N` parallel fresh-context reviewers, an independent verifier pass to drop false positives, and a 3-round diff-only convergence loop. |
 | [`validate-review`](./skills/validate-review/SKILL.md) | Model- or user-invoked | Verify PR or code-review findings in a fresh context-less read-only subagent (`valid` / `partly` / `invalid`) before fixing in a separate context and replying with evidence. |
 | [`clean-coordinator`](./skills/clean-coordinator/SKILL.md) | Model- or user-invoked | Structure or refactor orchestration entrypoints (`execute`, `apply`, handlers) so they read on one screen as named domain steps. |
