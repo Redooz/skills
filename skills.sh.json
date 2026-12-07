@@ -3,9 +3,10 @@
   "groupings": [
     {
       "title": "Engineering & Code Review",
-      "description": "Extension pack for mattpocock/skills: stacked-PR spec delivery, local multi-agent review, independent finding validation, clean coordinators, and comment elimination.",
+      "description": "Extension pack for mattpocock/skills: stacked-PR spec delivery, mutation testing, local multi-agent review, independent finding validation, clean coordinators, and comment elimination.",
       "skills": [
         "deliver-spec",
+        "mutation-testing",
         "local-review",
         "validate-review",
         "clean-coordinator",
