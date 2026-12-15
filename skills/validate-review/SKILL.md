@@ -15,7 +15,7 @@ _Done when:_ every finding has an identifier, target location, and claimed defec
 
 ## 2. Validate with a fresh, context-less read-only subagent
 
-Dispatch one read-only subagent with **no prior implementation history** so it neither defends earlier edits nor accepts reviewer claims uncritically. If `~/.agents/review-backend.md` exists (and the user has not overridden it), dispatch the validator through that configured review backend; otherwise use the active harness's native read-only subagent. Give it the findings, base ref, and standards files, and require it to:
+Dispatch one read-only subagent with **no prior implementation history** so it neither defends earlier edits nor accepts reviewer claims uncritically. If a readable `review-backend.md` exists (`.agents/review-backend.md` takes precedence over `~/.agents/review-backend.md`, unless the user has overridden it), dispatch the validator through that configured review backend; otherwise use the active harness's native read-only subagent. Give it the findings, base ref, and standards files, and require it to:
 
 - Read the actual cited files and surrounding code (not just the diff hunk)
 - Reproduce testable claims with the real command (test, lint, typecheck, build)

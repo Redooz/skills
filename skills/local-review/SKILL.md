@@ -16,7 +16,7 @@ Load repo review context if present (proceed silently when absent):
 - `AGENTS.md` or `CLAUDE.md` (conventions, invariants, verification commands)
 - `REVIEW.md` (repo-owned review rules: what failure looks like, paths to skip, nit caps)
 - Originating spec or ticket (via `docs/agents/issue-tracker.md` or path passed by the caller)
-- Optional machine-local review backend at `~/.agents/review-backend.md` (preferred runner, default model, or built-in base review command); when absent, use the active harness's native read-only subagents
+- Optional review backend config (checked in order: repo-local `.agents/review-backend.md`, then machine-local `~/.agents/review-backend.md`) specifying preferred runner, default model, or built-in base review command; when both are absent or unreadable, use the active harness's native read-only subagents
 
 Set reviewer count **`N`**: use the value supplied by the caller, or ask the user once (Quick = `1–2`, Standard = `3`, Deep = `5`, or any custom `N`) scaled to the change's risk.
 
@@ -24,7 +24,7 @@ _Done when:_ base ref resolves with a non-empty diff, available context files ar
 
 ## 2. Hunt bugs in parallel (`N` fresh read-only reviewers)
 
-Dispatch **`N` read-only subagents in parallel**, each in a fresh context window with no prior implementation history. When `~/.agents/review-backend.md` exists (and no explicit user override applies), dispatch through that configured backend and honor any base review command it defines for Reviewer 1; otherwise use the active harness's native read-only subagents. Give every reviewer the base ref, diff commands, standards files, optional `REVIEW.md`, and spec/ticket, and assign distinct focus lenses so reviewers widen coverage rather than duplicate each other:
+Dispatch **`N` read-only subagents in parallel**, each in a fresh context window with no prior implementation history. When a readable `review-backend.md` exists (`.agents/review-backend.md` takes precedence over `~/.agents/review-backend.md`, unless an explicit user override applies), dispatch through that configured backend and honor any base review command it defines for Reviewer 1; otherwise use the active harness's native read-only subagents. Give every reviewer the base ref, diff commands, standards files, optional `REVIEW.md`, and spec/ticket, and assign distinct focus lenses so reviewers widen coverage rather than duplicate each other:
 
 - **Reviewer 1 — Correctness & Spec:** logic bugs, edge cases, regressions, missing or drifted spec requirements, `AGENTS.md` / `REVIEW.md` violations
 - **Reviewer 2 — Security & Failure Modes:** auth/tenant isolation, secrets/token leakage, input validation, error handling, partial failures, rollback/idempotency
@@ -44,7 +44,7 @@ _Done when:_ all `N` reviewers return their candidate findings (or report zero f
 
 If all reviewers returned zero candidates, proceed directly to Step 5.
 
-Deduplicate overlapping candidates, then dispatch a **fresh, context-less read-only verifier subagent** (never one of the hunters or the implementer) through the configured backend in `~/.agents/review-backend.md` if present—otherwise a native read-only subagent—to validate every candidate:
+Deduplicate overlapping candidates, then dispatch a **fresh, context-less read-only verifier subagent** (never one of the hunters or the implementer) through the configured backend in `review-backend.md` (`.agents/review-backend.md`, then `~/.agents/review-backend.md`) if present and readable—otherwise a native read-only subagent—to validate every candidate:
 
 - Read the actual cited `file:line` and surrounding code
 - Reproduce testable claims with real commands (tests, lint, typecheck, build)

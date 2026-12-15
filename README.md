@@ -18,7 +18,7 @@ npx skills add Redooz/skills --skill local-review
 
 ### Companion setup (`mattpocock/skills`)
 
-The **Engineering & Code Review** skills work standalone (degrading cleanly when optional docs/skills are absent), and are built to extend [`mattpocock/skills`](https://github.com/mattpocock/skills). For the complete workflow (`deliver-spec` composing `tdd`, `codebase-design`, and `pr`, plus repo conventions in `docs/agents/`), also install the companion skills and run `/setup-matt-pocock-skills` once per repo:
+The **Engineering & Code Review** skills work standalone (degrading cleanly when optional docs/skills are absent), and are built to extend [`mattpocock/skills`](https://github.com/mattpocock/skills). For the complete workflow (`deliver-spec` composing `tdd`, `codebase-design`, and `pr`, plus repo conventions in `docs/agents/`), also install the companion skills and run `/setup-matt-pocock-skills` followed by `/setup-redoz-skills` once per repo:
 
 ```bash
 npx skills add mattpocock/skills -g --skill setup-matt-pocock-skills tdd codebase-design code-review pr
@@ -32,6 +32,7 @@ The **AI Evals & Reliability** skills (`eval-diagnosis`, `grader-calibration`, `
 
 | Skill | Invocation | Purpose |
 | --- | --- | --- |
+| [`setup-redoz-skills`](./skills/setup-redoz-skills/SKILL.md) | User-invoked (`/setup-redoz-skills`) | Configure a repository (`REVIEW.md`, `.agents/review-backend.md` or `~/.agents/review-backend.md`, mutation testing config, `AGENTS.md` conventions) and verify companion prerequisites. |
 | [`deliver-spec`](./skills/deliver-spec/SKILL.md) | User-invoked (`/deliver-spec`) | Deliver a spec as stacked PRs (one PR per deliverable), composing TDD, mutation testing, clean coordinators, local multi-agent review, and PR drafting with human approval between layers. |
 | [`mutation-testing`](./skills/mutation-testing/SKILL.md) | Model- or user-invoked | Mutation-test unit tests (`gremlins`, `stryker`, `mutmut`), triage surviving mutants at public seams (`Test gap`, `Dead code`, `Equivalent mutant`), and enforce efficacy thresholds. |
 | [`local-review`](./skills/local-review/SKILL.md) | Model- or user-invoked | Local multi-agent code review with configurable `N` parallel fresh-context reviewers, an independent verifier pass to drop false positives, and a 3-round diff-only convergence loop. |
@@ -47,9 +48,9 @@ The **AI Evals & Reliability** skills (`eval-diagnosis`, `grader-calibration`, `
 | [`grader-calibration`](./skills/grader-calibration/SKILL.md) | Model- or user-invoked | Choose, tune, and validate semantic grader thresholds against human labels with cost-of-error, precision/recall minimums, k-fold selection, and holdout verification. |
 | [`pass-k-reliability`](./skills/pass-k-reliability/SKILL.md) | Model- or user-invoked | Measure and report repeated-trial reliability with `pass^k` alongside `pass^1` per task and segment. |
 
-## Optional Machine-Local Review Backend
+## Optional Review Backend
 
-`local-review` and `validate-review` default to the active harness's native read-only subagents and stay completely harness-agnostic. To route reviewers and verifiers through a specific local runner, model, or built-in review command on one machine without modifying the skills, create `~/.agents/review-backend.md` locally.
+`local-review` and `validate-review` default to the active harness's native read-only subagents and stay completely harness-agnostic. To route reviewers and verifiers through a specific runner, model, or built-in review command without modifying the skills, create `.agents/review-backend.md` (repo-local, takes precedence and works in harnesses that sandbox `~/`) or `~/.agents/review-backend.md` (machine-local). Run `/setup-redoz-skills` to audit and configure these files for a repository.
 
 ## License
 
