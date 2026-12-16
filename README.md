@@ -45,7 +45,7 @@ The **AI Evals & Reliability** (`ai-evals/`) and **Design & Visual Systems** (`d
 
 | Skill | Invocation | Purpose |
 | --- | --- | --- |
-| [`setup-redoz-skills`](./engineering/setup-redoz-skills/SKILL.md) | User-invoked (`/setup-redoz-skills`) | Configure a repository (`REVIEW.md`, `.agents/review-backend.md` or `~/.agents/review-backend.md`, mutation testing config, `AGENTS.md` conventions) and verify companion prerequisites. |
+| [`setup-redoz-skills`](./engineering/setup-redoz-skills/SKILL.md) | User-invoked (`/setup-redoz-skills`) | Configure a repository (`REVIEW.md`, `.agents/review-backend.md`, mutation testing config, `AGENTS.md` conventions) and verify companion prerequisites. |
 | [`deliver-spec`](./engineering/deliver-spec/SKILL.md) | User-invoked (`/deliver-spec`) | Deliver a spec as stacked PRs (one PR per deliverable), composing TDD, mutation testing, clean coordinators, local multi-agent review, and PR drafting with human approval between layers. |
 | [`mutation-testing`](./engineering/mutation-testing/SKILL.md) | Model- or user-invoked | Mutation-test unit tests (`gremlins`, `stryker`, `mutmut`), triage surviving mutants at public seams (`Test gap`, `Dead code`, `Equivalent mutant`), and enforce efficacy thresholds. |
 | [`local-review`](./engineering/local-review/SKILL.md) | Model- or user-invoked | Local multi-agent code review with configurable `N` parallel fresh-context reviewers, an independent verifier pass to drop false positives, and a 3-round diff-only convergence loop. |
@@ -65,11 +65,11 @@ The **AI Evals & Reliability** (`ai-evals/`) and **Design & Visual Systems** (`d
 
 | Skill | Invocation | Purpose |
 | --- | --- | --- |
-| [`design-system`](./design/design-system/SKILL.md) | Model- or user-invoked | Author or update a spec-compliant `DESIGN.md` from a moodboard folder, visual references, or codebase styles and validate with `@google/design.md`. |
+| [`design-system`](./design/design-system/SKILL.md) | Model- or user-invoked | Author or update a spec-compliant `DESIGN.md` from a moodboard folder, visual references, or codebase styles and verify against `FORMAT.md` (or a local `@google/design.md` install). |
 
 ## Optional Review Backend
 
-`local-review` and `validate-review` default to the active harness's native read-only subagents and stay completely harness-agnostic. To route reviewers and verifiers through a specific runner, model, or built-in review command without modifying the skills, create `.agents/review-backend.md` (repo-local, takes precedence and works in harnesses that sandbox `~/`) or `~/.agents/review-backend.md` (machine-local). Run `/setup-redoz-skills` to audit and configure these files for a repository.
+`local-review` and `validate-review` default to the active harness's native read-only subagents and stay completely harness-agnostic. To route reviewers and verifiers through a specific runner, model, or built-in review command without modifying the skills, create `.agents/review-backend.md` (repo-local, takes precedence) or `~/.agents/review-backend.md` (machine-local, user-managed). Run `/setup-redoz-skills` to audit and configure repo-local files for a repository.
 
 ## License
 

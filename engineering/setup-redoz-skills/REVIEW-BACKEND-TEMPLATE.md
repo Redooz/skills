@@ -1,6 +1,6 @@
 # Review Backend
 
-Optional routing config for `local-review` and `validate-review`. Precedence: explicit user override > `.agents/review-backend.md` (repo-local) > `~/.agents/review-backend.md` (machine-local) > active harness native read-only subagents (only when no readable config exists).
+Optional repo-local routing config (`.agents/review-backend.md`) for `local-review` and `validate-review`. Overrides defaults when present; when no review-backend config exists, both skills default to the active harness's native read-only subagents.
 
 ```yaml
 runner: native # native | codex | claude | opencode | gemini | <custom>
