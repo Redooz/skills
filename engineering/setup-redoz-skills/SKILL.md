@@ -1,22 +1,23 @@
 ---
 name: setup-redoz-skills
-description: Configure a repository (and optional review backend) for Redooz's engineering skills—`REVIEW.md`, `review-backend.md`, mutation testing config, `AGENTS.md`/`CLAUDE.md` verification and comment rules, and companion `docs/agents/` prerequisites. Use when the user invokes `/setup-redoz-skills`, `$setup-redoz-skills`, or asks to configure Redooz skills in a repo.
+description: Configure a repository (and optional review backend) for Redooz's engineering skills—REVIEW.md, review-backend.md, mutation testing config, AGENTS.md/CLAUDE.md conventions, and companion docs/agents/ prerequisites.
+disable-model-invocation: true
 ---
 
 # Setup Redoz Skills
 
-Configure a repository (and optional review backend) for Redooz's engineering skills (`deliver-spec`, `local-review`, `validate-review`, `mutation-testing`, `clean-coordinator`, `delete-comment`) idempotently—inspecting existing setup first, asking only for missing choices, and writing only what is needed.
+Configure a repository (and optional review backend) for Redooz's engineering skills (`deliver-spec`, `local-review`, `validate-review`, `mutation-testing`, `clean-coordinator`, `delete-comment`) idempotently—inspect existing setup first, ask only for unsettled choices, and write only what is needed.
 
 ## 1. Audit existing repo and machine configuration
 
 Inspect the repository and local environment before proposing edits:
 
-- **Standards & commands (`AGENTS.md` / `CLAUDE.md`):** verification commands (format, lint, typecheck, unit test, integration test, mutation test), branching/PR workflow, comment policy, and ADR location.
+- **Standards & commands (`CLAUDE.md` / `AGENTS.md`):** which file(s) exist (`CLAUDE.md`, `AGENTS.md`, or both) and whether either is a symlink, verification commands (format, lint, typecheck, unit test, integration test, mutation test), branching/PR workflow, comment policy, and ADR location.
 - **Companion `mattpocock/skills` docs:** `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`, `GLOSSARY.md`, `docs/adr/`.
 - **Design system:** `DESIGN.md` (and visual reference folders such as `moodboard/`, `references/`, or `inspiration/` when `DESIGN.md` is absent).
 - **Review config:**
   - `REVIEW.md` (repo-owned rules for `local-review`: failure modes, skip paths, nit cap, high-risk paths)
-  - `.agents/review-backend.md` (repo-local review backend) and `~/.agents/review-backend.md` (machine-local review backend; note whether the active harness blocks reading `~/.agents/`)
+  - `.agents/review-backend.md` (repo-local) and `~/.agents/review-backend.md` (machine-local; note whether the active harness sandboxes `~/.agents/`)
 - **Mutation testing config & toolchain:**
   - Build/task files: `Makefile`, `package.json`, `pyproject.toml`, `go.mod`, `mise.toml`
   - Existing mutation configs: `.gremlins.yaml` (Go), `stryker.config.*` (TS/JS), `[tool.mutmut]` in `pyproject.toml` (Python)
@@ -29,43 +30,40 @@ _Done when:_ all existing configs, companion docs, and toolchain runners are inv
 
 ## 2. Confirm missing configuration choices
 
-Ask the user only for decisions that are missing or ambiguous (using structured multi-choice questions if supported, otherwise one concise prompt):
+Skip anything already settled by Step 1. For remaining decisions, lead each item with the recommended default so the user can accept quickly (using structured multi-choice questions if supported, otherwise one concise prompt):
 
 1. **Companion docs (`docs/agents/*`):** If `docs/agents/issue-tracker.md` or `docs/agents/domain.md` are missing, ask whether to run `/setup-matt-pocock-skills` first (recommended) or create minimal `docs/agents/issue-tracker.md` + `docs/adr/` defaults now.
-2. **`REVIEW.md` rules:** Confirm generated/vendor skip paths, max `Nit` cap per round (for example, `3` or `5`), and high-risk paths (such as auth, billing/credits, migrations, CI) where `local-review` keeps full reviewer count on fix passes.
-3. **Review backend (`review-backend.md`):** Ask whether to:
-   - Keep native read-only subagents only (no file needed—default)
-   - Create **repo-local** `.agents/review-backend.md` (readable across all harnesses, including those that sandbox `~/.agents/`; confirm whether to commit it or add it to `.gitignore` as a personal override)
-   - Create **machine-local** `~/.agents/review-backend.md` (or both), along with preferred runner, reviewer model, verifier model, and optional Reviewer 1 base command
-4. **Mutation testing:** For each detected language with unit tests, confirm efficacy threshold (default `80%`), exclusion patterns (generated code, entrypoints/`cmd/*`, integration tests), and whether to expose a canonical command in `Makefile` / `package.json`.
-5. **Conventions in `AGENTS.md` / `CLAUDE.md`:** Confirm whether to add or update verification commands, stacked-PR / never-merge rules, and `delete-comment` (no-comments + ADR preservation) policy.
-6. **Design system (`DESIGN.md`):** When `DESIGN.md` exists, confirm adding a `@DESIGN.md` pointer in `AGENTS.md` / `CLAUDE.md` and token/guardrail drift checks in `REVIEW.md`. When a visual reference folder (`moodboard/`, etc.) exists without `DESIGN.md`, offer to run `design-system` first (or skip for non-UI repos).
+2. **`REVIEW.md` rules:** Confirm generated/vendor skip paths, max `Nit` cap per round (default `3`), and high-risk paths (e.g., auth, billing, migrations, CI) that keep full reviewer coverage on fix passes.
+3. **Review backend (`review-backend.md`):** Confirm whether to:
+   - Keep native read-only subagents only (recommended default—no file needed)
+   - Create repo-local `.agents/review-backend.md` (readable even when `~/.agents/` is sandboxed; confirm whether to commit or `.gitignore`)
+   - Create machine-local `~/.agents/review-backend.md` (or both), along with `runner`, `reviewer_model`, `verifier_model`, and optional `reviewer_1_command`
+4. **Mutation testing:** For each detected language with unit tests, confirm efficacy threshold (default `80%`), exclusions (generated code, entrypoints/`cmd/*`, integration tests), and whether to expose a canonical command in `Makefile` / `package.json`.
+5. **Repo instructions (`CLAUDE.md` / `AGENTS.md`):** Confirm adding/updating verification commands, stacked-PR / never-merge rules, and `delete-comment` + `docs/adr/` policy. If neither exists, ask which one to create; if both exist as separate non-symlink files, ask whether to consolidate into one (recommended) or keep both and mirror updates.
+6. **Design system (`DESIGN.md`):** When `DESIGN.md` exists, confirm adding a `@DESIGN.md` pointer and `REVIEW.md` drift check. When a visual reference folder (`moodboard/`, etc.) exists without `DESIGN.md`, offer to run `design-system` first (or skip for non-UI repos).
 
-_Done when:_ every missing configuration choice is confirmed with the user.
+_Done when:_ every unsettled configuration choice is confirmed with the user.
 
 ## 3. Configure `REVIEW.md` and `review-backend.md`
 
-- **`REVIEW.md`** (create, or append missing sections without overwriting existing rules):
-  - **What Failure Looks Like:** repo-specific bug classes and invariants to catch (include `DESIGN.md` token and guardrail drift when `DESIGN.md` exists)
-  - **Paths to Skip:** generated code, lockfiles, snapshots/fixtures, build artifacts
-  - **High-Risk Paths:** paths requiring full reviewer coverage on fix rounds
-  - **Nit Policy:** max `Nit` count per review round, excluding style/lint items already enforced by tooling
-- **`review-backend.md`** (only when opting out of native-only defaults):
-  - Write `.agents/review-backend.md` if chosen (and add `.agents/review-backend.md` to `.gitignore` if the user wants it kept local-only).
-  - Write `~/.agents/review-backend.md` if chosen and writable; if the harness sandboxes `~/.agents/`, print the exact Markdown snippet and shell command so the user can create it locally, and ensure `.agents/review-backend.md` is configured if they want this harness to read it.
-  - Specify preferred runner/harness, default reviewer model(s), fresh-context verifier model, and optional Reviewer 1 base review command.
+- **`REVIEW.md`:** Seed from [`REVIEW-TEMPLATE.md`](REVIEW-TEMPLATE.md) (or append missing sections in-place without overwriting existing rules). Include `DESIGN.md` token/guardrail drift under **What Failure Looks Like** when `DESIGN.md` exists.
+- **`review-backend.md`** (only when opting out of native-only defaults): Seed new configs from [`REVIEW-BACKEND-TEMPLATE.md`](REVIEW-BACKEND-TEMPLATE.md) so `local-review` and `validate-review` read a consistent schema (keep existing valid prose configs as-is unless the user chooses to migrate them).
+  - Write `.agents/review-backend.md` if chosen (and add it to `.gitignore` if personal-only).
+  - Write `~/.agents/review-backend.md` if chosen and writable; if the harness sandboxes `~/.agents/`, print the exact YAML/Markdown block for the user to save locally and configure `.agents/review-backend.md` if they want this harness to read it.
 
 _Done when:_ `REVIEW.md` and any chosen `review-backend.md` files are written cleanly.
 
-## 4. Configure mutation testing, companion defaults, and `AGENTS.md`
+## 4. Configure mutation testing, companion defaults, and repo instructions
 
 - **Mutation testing** (following [`mutation-testing/RUNNERS.md`](../mutation-testing/RUNNERS.md)):
-  - **Go:** create/update `.gremlins.yaml` (`unleash.threshold.efficacy`, `integration: false`, `exclude-files` for generated `sqlc`/proto files, `cmd/.*`, and integration test packages).
+  - **Go:** create/update `.gremlins.yaml` (`unleash.threshold.efficacy`, `integration: false`, `exclude-files` for generated code, `cmd/.*`, and integration test packages).
   - **TypeScript / JavaScript:** create/update `stryker.config.*` (`thresholds.break`, `mutate` globs excluding tests/generated output).
   - **Python:** create/update `[tool.mutmut]` in `pyproject.toml`.
   - Wire the canonical mutation command in `Makefile` / `package.json` if used by the repo.
-- **`AGENTS.md` / `CLAUDE.md`:** Make surgical additions only—document exact `format`, `lint`, `typecheck`, `test`, and `test-mutation` commands, branching/merge conventions, `@DESIGN.md` pointer when `DESIGN.md` exists, and (if enabled) `delete-comment` + `docs/adr/` rules.
-- **Minimal companion fallback:** Only if the user chose not to run `/setup-matt-pocock-skills`, create a minimal `docs/agents/issue-tracker.md` for their tracker (`gh` or `glab`) and `docs/adr/` directory if needed by `delete-comment`.
+- **Repo instructions (`CLAUDE.md` / `AGENTS.md`):**
+  - If only one exists (or one symlinks to the other), edit that file (following symlinks) without creating the other. If neither exists, create the file chosen in Step 2. If both exist as separate files, follow the user's Step 2 choice (consolidate cleanly without losing rules, or mirror updates to both so neither goes stale). Update sections in-place without clobbering user edits.
+  - Document exact `format`, `lint`, `typecheck`, `test`, and `test-mutation` commands, branching/merge conventions, `@DESIGN.md` pointer when `DESIGN.md` exists, and (if enabled) `delete-comment` + `docs/adr/` rules.
+- **Minimal companion fallback:** Only if the user declined `/setup-matt-pocock-skills`, create a minimal `docs/agents/issue-tracker.md` for their tracker (`gh` or `glab`) and `docs/adr/` if needed by `delete-comment`.
 
 _Done when:_ mutation config, verification commands, and repo instructions are in place without clobbering existing content.
 
