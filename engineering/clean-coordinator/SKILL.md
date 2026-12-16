@@ -23,7 +23,9 @@ Scan the coordinator body for mechanics that obscure the sequence:
 - Retry, batching, or error-shaping mechanics mixed into domain steps
 - A body longer than one screen (~30–50 lines) or longer than the modules it coordinates
 
-_Done when:_ every inlined rule, loop, parse, or outcome branch is paired with the module that owns that rule.
+Keep short, straight-line wiring (under ~15 lines with no inlined domain rules, collection loops, non-trivial parsing, or outcome branches) inline; extract only blocks that own a distinct domain rule or obscure the step sequence.
+
+_Done when:_ every flagged inlined rule, loop, non-trivial parse, or outcome branch is paired with the module that owns that rule.
 
 ## 3. Extract rules to their owner modules
 
@@ -37,10 +39,10 @@ _Done when:_ every extracted function lives with the rule it owns and passes the
 
 Compose the entrypoint so it gathers inputs, calls one named function per step, passes results along, and returns the outcome at one uniform abstraction level.
 
-_Done when:_ the coordinator fits on one screen, reads top-to-bottom as named domain steps, and holds zero inlined rule loops, parsing, or outcome-computing branches.
+_Done when:_ the coordinator fits on one screen, reads top-to-bottom as named domain steps, and holds zero flagged rule loops, non-trivial parsing, or outcome-computing branches.
 
 ## 5. Verify through the interface
 
-Run the repo's test, lint, and typecheck commands. Add focused unit tests for newly extracted pure rule functions when they carry non-trivial edge cases.
+Run the repo's test, lint, and typecheck commands so existing public-seam tests verify behavior is unchanged. Add new behavioral tests only at real pre-agreed module seams (external seams, or documented internal seams confirmed with the user per `tdd` and `codebase-design`) when extracted rules expose untested edge cases—keep tests decoupled from private pass-through helpers.
 
 _Done when:_ external behavior is unchanged and all verification checks pass.

@@ -8,34 +8,37 @@ disable-model-invocation: true
 
 Deliver an entire spec as one **stack of PRs**—one focused deliverable per branch and PR—using local multi-agent review before every PR and stopping for explicit human approval between layers.
 
-Read `AGENTS.md` / `CLAUDE.md` and `docs/agents/issue-tracker.md` (if present) first to follow the repo's tracker, branching, and verification conventions. Use plain `git` + stacked base PRs by default (`gh pr create --base <parent>` / `glab mr create --target-branch <parent>`); use a dedicated stack CLI (`gh stack`, `gt`, `jj`) only when the repo already configures it.
+Read `CLAUDE.md` / `AGENTS.md` and `docs/agents/issue-tracker.md` (if present) first to follow the repo's tracker, branching, and verification conventions. Use plain `git` + stacked base PRs by default (`gh pr create --base <parent>` / `glab mr create --target-branch <parent>`); use a dedicated stack CLI (`gh stack`, `gt`, `jj`) only when the repo already configures it.
 
-## 1. Plan the deliverable stack and reviewer count
+## 1. Plan the deliverable stack, seams, and reviewer count
 
-Read the spec and its tickets (from the issue tracker or user-provided paths). Order deliverables from foundation to top of stack (`D1` → `D2` → … → `Dk`) respecting all blocking dependencies, and confirm two things with the user before writing code:
+Read the spec and its tickets (from the issue tracker or user-provided paths). Order deliverables from foundation to top of stack (`D1` → `D2` → … → `Dk`) respecting all blocking dependencies, and confirm three things with the user before writing code:
 
 - The ordered deliverable stack (one cohesive, reviewable PR per deliverable)
+- The proposed public **seams** under test for every deliverable that adds or changes behavior (existing public seams exercised or new/reshaped interfaces)—or an explicit `no tests (docs/config/schema only)` note—so `tdd` implementers start with confirmed seams
 - The default **`local-review` reviewer count `N`** (e.g., Quick = `1–2`, Standard = `3`, Deep = `5`)
 
-_Done when:_ the ordered deliverable stack and reviewer count `N` are confirmed with the user.
+_Done when:_ the ordered deliverable stack, test seams (or explicit no-test notes), and reviewer count `N` are confirmed with the user.
 
 ## 2. Branch the next deliverable onto its stack parent
 
 - For `D1`, create a feature branch off the repo's default branch (`main` / latest remote default).
 - For `D<k>`, create a feature branch off `D<k-1>`'s branch (or its direct dependency branch) using `<type>/<short-slug>`.
-- If an earlier PR in the stack received fixes or merged, rebase/restack cleanly onto the updated parent and verify existing tests stay green before implementing.
+- If an earlier PR in the stack received fixes or merged, rebase/restack cleanly onto the updated parent and confirm existing tests stay green before implementing.
 
 _Done when:_ checked out on a clean branch directly atop its stack parent.
 
 ## 3. Implement the deliverable
 
-Implement only the current deliverable (`D<k>`), delegating hands-on coding to a fresh implementer context when helpful, and composing the model-invoked skills:
+Implement only the current deliverable (`D<k>`). Default to dispatching a **fresh-context implementer subagent** briefed via context pointers (spec, ticket, stack parent, confirmed seams or no-test note, repo instructions) so the coordinator's window stays clean across multi-PR stacks; implement directly in the main session only for trivial single-PR slices.
 
-- Invoke **`tdd`** to build behavior red-green-refactor at clean seams
-- Invoke **`codebase-design`** when creating or reshaping module interfaces and seams
-- Invoke **`clean-coordinator`** for any use-case or orchestration entrypoint (`execute`, `apply`, handlers)
+Compose the model-invoked skills in order:
 
-Follow every coding standard in `AGENTS.md` / `CLAUDE.md`, run the repo's full verification suite (format, lint, typecheck, tests), and commit cleanly on the deliverable branch.
+- Consult **`codebase-design`** when shaping module interfaces and seam placement
+- Invoke **`tdd`** to build behavior red → green in vertical slices at the confirmed seams (skip for explicit no-test deliverables)
+- Apply **`clean-coordinator`** once tests are green (or during review) for any use-case or orchestration entrypoint (`execute`, `apply`, handlers)
+
+Follow every coding standard in `CLAUDE.md` / `AGENTS.md`, run the repo's full verification suite (format, lint, typecheck, tests), and commit cleanly on the deliverable branch.
 
 _Done when:_ the deliverable meets its acceptance criteria, all local verification checks pass, and changes are committed on the branch.
 
@@ -61,7 +64,7 @@ Push the deliverable branch and invoke **`pr`** to write the PR body, including:
 
 - Stack position and parent (`Stack: D<k> of D<total>`, base: `<parent-branch>`)
 - Ticket / spec references
-- Verification commands, `mutation-testing` score (`killed / lived / efficacy %`), `local-review` summary, risk tier, and rollback note
+- Verification commands, `mutation-testing` score (`killed / lived / efficacy %`) or explicit skip reason, `local-review` summary, risk tier, and rollback note
 
 Open (or update) the PR targeting `<parent-branch>`. When external or human review comments arrive later on any PR in the stack, invoke **`validate-review`** to verify, fix minimally, restack downstream branches if needed, and reply with evidence.
 
@@ -69,7 +72,7 @@ _Done when:_ the stacked PR is open/updated against `<parent-branch>` with full 
 
 ## 7. Stop for explicit human approval
 
-Report the PR link, stack progress (`D<k>` of `D<total>`), `mutation-testing` score, and `local-review` evidence summary, then **stop and wait for explicit user approval** before starting `D<k+1>`.
+Report the PR link, stack progress (`D<k>` of `D<total>`), `mutation-testing` score (or explicit skip reason), and `local-review` evidence summary, then **stop and wait for explicit user approval** before starting `D<k+1>`.
 
 Leave every merge to the user—approval to begin the next deliverable is never permission to merge.
 

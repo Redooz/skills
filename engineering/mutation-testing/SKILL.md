@@ -1,6 +1,6 @@
 ---
 name: mutation-testing
-description: Mutation-test unit tests and triage surviving mutants at public seams. Use after adding or modifying unit tests, when validating unit test quality, or when invoked by `deliver-spec`.
+description: Mutation-test unit tests and triage surviving mutants at public seams. Use after adding or modifying unit tests, or when validating unit test quality.
 ---
 
 # Mutation Testing
