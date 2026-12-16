@@ -38,16 +38,13 @@ Read [FORMAT.md](FORMAT.md) first and follow its token schema, canonical section
 
 _Done when:_ `DESIGN.md` is written with valid YAML tokens, grounded prose in canonical section order, and every section complete.
 
-## 4. Lint and wire
+## 4. Verify and wire
 
-Run the official validator from the directory containing `DESIGN.md` (or verify YAML syntax and WCAG contrast directly if offline):
+Validate `DESIGN.md` directly against [FORMAT.md](FORMAT.md):
 
-```bash
-npx --yes @google/design.md lint DESIGN.md
-```
+- Check YAML syntax, unique top-level schema keys, unique `##` headings in canonical order, valid units (`px`/`rem`/`em`/`ms`), and that every `{path.to.token}` reference resolves.
+- Check for orphaned tokens and verify WCAG contrast (`>= 4.5:1` body text, `>= 3:1` large text and UI components), wiring or documenting intentional choices.
+- If `@google/design.md` is already installed locally (`designmd` on `PATH` or `<project-root>/node_modules/.bin/designmd`), invoke that resolved binary directly from the directory containing `DESIGN.md` (e.g., `designmd lint DESIGN.md` or `<project-root>/node_modules/.bin/designmd lint DESIGN.md`) and resolve every reported error.
+- Offer to add a `@DESIGN.md` pointer to whichever of `CLAUDE.md` or `AGENTS.md` already exists (editing the existing file rather than creating the other; ask before creating one if neither exists).
 
-- Resolve every reported error (broken `{token}` refs, duplicate section headings, duplicate top-level YAML keys, invalid units).
-- Review warnings (`orphaned-tokens`, WCAG contrast `>= 4.5:1` body text / `>= 3:1` large text & UI) and either wire/tune tokens or document intentional choices.
-- Re-run `lint` until clean, then offer to add a `@DESIGN.md` pointer to whichever of `CLAUDE.md` or `AGENTS.md` already exists (editing the existing file rather than creating the other; ask before creating one if neither exists).
-
-_Done when:_ `npx --yes @google/design.md lint DESIGN.md` passes with zero errors and the user receives a concise summary of the aesthetic thesis, key token choices, lint result, and any assumptions.
+_Done when:_ every schema, reference, and contrast check passes (including the local `@google/design.md` lint when installed) and the user receives a concise summary of the aesthetic thesis, key token choices, verification result, and any assumptions.
