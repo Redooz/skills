@@ -13,6 +13,7 @@ Inspect the repository and local environment before proposing edits:
 
 - **Standards & commands (`AGENTS.md` / `CLAUDE.md`):** verification commands (format, lint, typecheck, unit test, integration test, mutation test), branching/PR workflow, comment policy, and ADR location.
 - **Companion `mattpocock/skills` docs:** `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`, `GLOSSARY.md`, `docs/adr/`.
+- **Design system:** `DESIGN.md` (and visual reference folders such as `moodboard/`, `references/`, or `inspiration/` when `DESIGN.md` is absent).
 - **Review config:**
   - `REVIEW.md` (repo-owned rules for `local-review`: failure modes, skip paths, nit cap, high-risk paths)
   - `.agents/review-backend.md` (repo-local review backend) and `~/.agents/review-backend.md` (machine-local review backend; note whether the active harness blocks reading `~/.agents/`)
@@ -38,13 +39,14 @@ Ask the user only for decisions that are missing or ambiguous (using structured 
    - Create **machine-local** `~/.agents/review-backend.md` (or both), along with preferred runner, reviewer model, verifier model, and optional Reviewer 1 base command
 4. **Mutation testing:** For each detected language with unit tests, confirm efficacy threshold (default `80%`), exclusion patterns (generated code, entrypoints/`cmd/*`, integration tests), and whether to expose a canonical command in `Makefile` / `package.json`.
 5. **Conventions in `AGENTS.md` / `CLAUDE.md`:** Confirm whether to add or update verification commands, stacked-PR / never-merge rules, and `delete-comment` (no-comments + ADR preservation) policy.
+6. **Design system (`DESIGN.md`):** When `DESIGN.md` exists, confirm adding a `@DESIGN.md` pointer in `AGENTS.md` / `CLAUDE.md` and token/guardrail drift checks in `REVIEW.md`. When a visual reference folder (`moodboard/`, etc.) exists without `DESIGN.md`, offer to run `design-system` first (or skip for non-UI repos).
 
 _Done when:_ every missing configuration choice is confirmed with the user.
 
 ## 3. Configure `REVIEW.md` and `review-backend.md`
 
 - **`REVIEW.md`** (create, or append missing sections without overwriting existing rules):
-  - **What Failure Looks Like:** repo-specific bug classes and invariants to catch
+  - **What Failure Looks Like:** repo-specific bug classes and invariants to catch (include `DESIGN.md` token and guardrail drift when `DESIGN.md` exists)
   - **Paths to Skip:** generated code, lockfiles, snapshots/fixtures, build artifacts
   - **High-Risk Paths:** paths requiring full reviewer coverage on fix rounds
   - **Nit Policy:** max `Nit` count per review round, excluding style/lint items already enforced by tooling
@@ -62,7 +64,7 @@ _Done when:_ `REVIEW.md` and any chosen `review-backend.md` files are written cl
   - **TypeScript / JavaScript:** create/update `stryker.config.*` (`thresholds.break`, `mutate` globs excluding tests/generated output).
   - **Python:** create/update `[tool.mutmut]` in `pyproject.toml`.
   - Wire the canonical mutation command in `Makefile` / `package.json` if used by the repo.
-- **`AGENTS.md` / `CLAUDE.md`:** Make surgical additions only—document exact `format`, `lint`, `typecheck`, `test`, and `test-mutation` commands, branching/merge conventions, and (if enabled) `delete-comment` + `docs/adr/` rules.
+- **`AGENTS.md` / `CLAUDE.md`:** Make surgical additions only—document exact `format`, `lint`, `typecheck`, `test`, and `test-mutation` commands, branching/merge conventions, `@DESIGN.md` pointer when `DESIGN.md` exists, and (if enabled) `delete-comment` + `docs/adr/` rules.
 - **Minimal companion fallback:** Only if the user chose not to run `/setup-matt-pocock-skills`, create a minimal `docs/agents/issue-tracker.md` for their tracker (`gh` or `glab`) and `docs/adr/` directory if needed by `delete-comment`.
 
 _Done when:_ mutation config, verification commands, and repo instructions are in place without clobbering existing content.
