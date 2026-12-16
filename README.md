@@ -65,7 +65,7 @@ The **AI Evals & Reliability** (`ai-evals/`) and **Design & Visual Systems** (`d
 
 | Skill | Invocation | Purpose |
 | --- | --- | --- |
-| [`design-system`](./design/design-system/SKILL.md) | Model- or user-invoked | Author or update a spec-compliant `DESIGN.md` from a moodboard folder, visual references, or codebase styles and verify against `FORMAT.md` (or a local `@google/design.md` install). |
+| [`design-system`](./design/design-system/SKILL.md) | Model- or user-invoked | Author or update a spec-compliant `DESIGN.md` from a moodboard folder, visual references, or codebase styles and verify against `FORMAT.md` (plus a local `designmd` install when present). |
 
 ## Optional Review Backend
 

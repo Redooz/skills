@@ -44,7 +44,7 @@ Validate `DESIGN.md` directly against [FORMAT.md](FORMAT.md):
 
 - Check YAML syntax, unique top-level schema keys, unique `##` headings in canonical order, valid units (`px`/`rem`/`em`/`ms`), and that every `{path.to.token}` reference resolves.
 - Check for orphaned tokens and verify WCAG contrast (`>= 4.5:1` body text, `>= 3:1` large text and UI components), wiring or documenting intentional choices.
-- If `@google/design.md` is already installed locally in the project or on `PATH`, also run its linter (`npx --no-install @google/design.md lint DESIGN.md`) and resolve every reported error.
+- If `@google/design.md` is already installed locally (`designmd` on `PATH` or `./node_modules/.bin/designmd`), also run `designmd lint DESIGN.md` from the directory containing `DESIGN.md` and resolve every reported error.
 - Offer to add a `@DESIGN.md` pointer to whichever of `CLAUDE.md` or `AGENTS.md` already exists (editing the existing file rather than creating the other; ask before creating one if neither exists).
 
 _Done when:_ every schema, reference, and contrast check passes (including the local `@google/design.md` lint when installed) and the user receives a concise summary of the aesthetic thesis, key token choices, verification result, and any assumptions.

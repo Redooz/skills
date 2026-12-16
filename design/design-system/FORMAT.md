@@ -1,6 +1,6 @@
 # DESIGN.md Format Reference
 
-Normative reference for authoring `DESIGN.md` (aligned with the `@google/design.md` format). If `@google/design.md` is installed locally, run `npx --no-install @google/design.md spec` for the full CLI specification.
+Normative reference for authoring `DESIGN.md` (aligned with the `@google/design.md` format). If `@google/design.md` is installed locally (`designmd` on `PATH` or `./node_modules/.bin/designmd`), run `designmd spec` for the full CLI specification.
 
 ## Two-layer structure
 
@@ -92,10 +92,10 @@ Sections are optional, **each heading appears at most once**, and included secti
 
 ## Optional local CLI commands
 
-When `@google/design.md` is installed in the project (`node_modules`) or on `PATH`:
+When `@google/design.md` is already installed (`designmd` on `PATH` or `./node_modules/.bin/designmd`), run these from the directory containing `DESIGN.md`:
 
-- `npx --no-install @google/design.md lint DESIGN.md` (Schema, reference, and WCAG contrast check)
-- `npx --no-install @google/design.md export --format css-tailwind DESIGN.md` (Tailwind v4 `@theme`)
-- `npx --no-install @google/design.md export --format css-vars DESIGN.md` (CSS custom properties)
-- `npx --no-install @google/design.md export --format dtcg DESIGN.md` (W3C Design Tokens JSON)
-- `npx --no-install @google/design.md diff DESIGN.md DESIGN-v2.md` (Token and lint regression check)
+- `designmd lint DESIGN.md` (Schema, reference, and WCAG contrast check)
+- `designmd export --format css-tailwind DESIGN.md` (Tailwind v4 `@theme`)
+- `designmd export --format css-vars DESIGN.md` (CSS custom properties)
+- `designmd export --format dtcg DESIGN.md` (W3C Design Tokens JSON)
+- `designmd diff DESIGN.md DESIGN-v2.md` (Token and lint regression check)
