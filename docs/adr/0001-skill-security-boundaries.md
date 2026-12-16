@@ -11,5 +11,5 @@ New and updated skills in this repository—starting with `setup-redoz-skills` a
 ## Consequences
 
 - `setup-redoz-skills` and its template configure only repo-local `.agents/review-backend.md`; users who want a machine-local `~/.agents/review-backend.md` fallback for `local-review` and `validate-review` create and manage that file themselves.
-- `design-system` validates `DESIGN.md` directly against `FORMAT.md` by default and invokes the local `designmd` binary directly only when already installed (`PATH` or `./node_modules/.bin/designmd`), with no `npx` package fetch.
+- `design-system` validates `DESIGN.md` directly against `FORMAT.md` by default and invokes the resolved local `designmd` binary directly (`designmd` on `PATH` or `<project-root>/node_modules/.bin/designmd`) only when already installed, with no `npx` package fetch.
 - Future skills must avoid probing harness boundaries, writing outside the active repository, or invoking auto-downloading package runners (`npx --yes`, `uvx`, `curl | sh`) without explicit local installation.
