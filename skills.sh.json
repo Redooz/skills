@@ -1,5 +1,10 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "paths": [
+    "./engineering",
+    "./ai-evals",
+    "./design"
+  ],
   "groupings": [
     {
       "title": "Engineering & Code Review",
@@ -21,6 +26,13 @@
         "eval-diagnosis",
         "grader-calibration",
         "pass-k-reliability"
+      ]
+    },
+    {
+      "title": "Design & Visual Systems",
+      "description": "Standalone design-system authoring skill for creating and linting DESIGN.md files from moodboards and visual references.",
+      "skills": [
+        "design-system"
       ]
     }
   ]
