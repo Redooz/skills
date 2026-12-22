@@ -1,108 +1,73 @@
 ---
 name: pass-k-reliability
 description: >
-  Measure and report reliability across repeated trials with pass^k. Use when choosing how
-  many trials or rounds to run, when asked "does this work every time" or "how reliable is
-  it", when a suite passes but users still hit failures, when comparing pass@k with pass^k,
-  or when a low pass^k sits beside a healthy pass^1. Covers the arithmetic, per-task
-  aggregation, independence assumptions, and pre-registration rules.
+  Measure pass^k reliability across repeated independent trials. Use when choosing how many
+  trials or rounds to run, when asked whether an agent works every time, when comparing pass@k
+  with pass^k, or when a passing suite or healthy pass^1 still hides user-facing failures.
 ---
 
 # Report reliability with pass^k
 
-## What it measures
+## Definition and formula
 
-pass^k is the probability that an agent succeeds on **all** k independent trials of the same
-task. It answers "does this work every time we need it to?", not "did it work when we looked".
-It comes from τ-bench (Yao et al., 2024) as a reliability counterpart to the usual pass rate.
+`pass^k` is the probability that an agent succeeds on **all** `k` independent trials of the
+same task—answering "does this work every time we need it to?" rather than "did it work when
+we looked?". `pass^1` is the ordinary per-trial success rate; `pass^k` for `k > 1` is the
+reliability bar a user actually experiences.
 
-pass^1 is the ordinary per-trial success rate. pass^k for k > 1 is the bar a user actually
-experiences: it worked, first time, again, again.
-
-## The arithmetic, and why it bites
-
-If a task succeeds 75% of the time independently:
-
-| k trials | pass^k |
-| --- | --- |
-| 1 | 0.750 |
-| 2 | 0.563 |
-| 3 | 0.422 |
-| 5 | 0.237 |
-| 10 | 0.056 |
-
-0.75³ ≈ 0.42: three trials turn a "mostly works" agent into one that fails most sessions. The
-same decay holds at higher per-trial rates:
-
-| per-trial success | pass^3 | pass^5 | pass^10 |
-| --- | --- | --- | --- |
-| 0.90 | 0.729 | 0.590 | 0.349 |
-| 0.95 | 0.857 | 0.774 | 0.599 |
-| 0.99 | 0.970 | 0.951 | 0.904 |
-
-Read the table backwards for planning: for a 90% chance of three clean trials, the per-trial
-rate must be 0.90^(1/3) ≈ 0.965. For ten clean trials it must be 0.989. Reliability targets
-translate into a much stricter per-trial bar.
-
-## pass^k is not pass@k
-
-They answer opposite questions:
-
-- **pass@k** — probability that at least one of k attempts succeeds. The ceiling: can it do it
-  at all, if we keep trying? Used where you can sample and pick.
-- **pass^k** — probability that every one of k attempts succeeds. The floor: can we rely on it?
-
-For k = 3 and a per-trial rate of 0.75: pass@3 ≈ 0.98, pass^3 ≈ 0.42. Same agent, same data,
-opposite headlines. Quoting the wrong one is how "98% on the benchmark" and "users hit
-failures constantly" coexist.
-
-## Compute per task
-
-With n trials per task and c successes, the task's pass^k is the fraction of k-subsets that are
-all successes:
+With `n` independent trials per task and `c` successes (`n ≥ k`), compute per task as the
+fraction of `k`-subsets that are all successes:
 
 ```
 pass^k = C(c, k) / C(n, k)
 ```
 
-For k = 1 this collapses to c/n, the per-trial rate, which is why the two are usually reported
-together.
+For `k = 1` this collapses to `c/n` (`pass^1`), which is why both are reported together.
 
-Requirements: trials independent and clean; n ≥ k; estimates get noisy quickly as k approaches
-n.
+Reliability decays exponentially with `k`: at 0.75 per-trial success, `pass^3 ≈ 0.42` (three
+trials turn a "mostly works" agent into one that fails most sessions). Plan backwards from the
+target using `target^(1/k)`: a 90% chance of 3 clean trials requires per-trial success
+`≥ 0.965`, and 10 clean trials require `≥ 0.989`.
 
-**Do not aggregate per-trial rates across tasks and then exponentiate.** A suite of six tasks
-at 50%, 100%, 100%, 100%, 100%, 100% has a mean of 0.917, but nobody's session is 91.7%
-reliable: one task in six always fails. Compute per task and report the distribution.
+## Ceiling and floor: pass@k vs pass^k
+
+- **pass@k (ceiling):** probability that at least one of `k` attempts succeeds—can it do it at
+  all if we keep trying? Use where you can sample and pick.
+- **pass^k (floor):** probability that every one of `k` attempts succeeds—can we rely on it?
+
+At `k = 3` and 0.75 per-trial success, `pass@3 ≈ 0.98` while `pass^3 ≈ 0.42`—same agent, same
+data, opposite headlines.
+
+## Rules (apply every rule on every run)
+
+- **Pre-register `k` and the target before running.** Derive `k` from the user-facing
+  consecutive-success requirement (there is no partial credit: 2 of 3 clean fails `k = 3`),
+  and keep `k` and the target fixed once results exist—changing `k` after seeing results is
+  the same failure as lowering a threshold.
+- **Pre-register `n` well above `k` with a brief justification.** Estimates get noisy quickly
+  as `k` approaches `n` (maximally noisy at `n = k`); record `n` and why its sampling
+  precision supports the decision.
+- **Compute `pass^k` per task and report the distribution**—**never aggregate per-trial rates
+  across tasks and then exponentiate.** A suite of six tasks at 50%, 100%, 100%, 100%, 100%,
+  100% averages 0.917, yet one task in six fails half the time.
+- **Report `pass^1` and `pass^k` together per task and per segment** (language, locale, input
+  class)—never quote `pass^k` alone. A task at `pass^1 = 0` and a task that flakes half the
+  time both drag `pass^k` down, so `pass^1` is required to separate a hard task from an
+  unreliable agent.
+- **Treat a low `pass^k` beside a healthy `pass^1` as a variance finding, not a quality
+  finding.** Inspect nondeterminism (sampling temperature, seeds, tool timing, retries) before
+  rewriting prompts. If `eval-diagnosis` is installed, use trace-based error analysis to
+  diagnose the failures behind the variance or separate hard tasks from flaky ones.
+- **Quote `pass^k` only from a validated grader.** Validate semantic graders against human
+  labels before quoting reliability figures—`pass^k` amplifies grader mistakes alongside agent
+  consistency. If `grader-calibration` is installed, use it to validate agreement and
+  calibrate the threshold first.
 
 ## Assumptions and limits
 
-- **Independence.** Correlated trials — same seed, warm cache, shared module state, a provider
-  down for the whole run — break the assumption. In practice, correlated trials usually
-  *inflate* pass^k, because an environment-wide failure looks like a task characteristic
-  rather than a flake.
-- **No partial credit.** Two of three clean is a fail for k = 3. That is the point; choose k
-  deliberately rather than inheriting it.
-- **It cannot separate a hard task from an unreliable agent.** A task at pass^1 = 0 and a task
-  that flakes half the time both drag the number down. Report pass^1 per task alongside.
-- **It punishes a narrow grader.** If only one phrasing counts as success, pass^k measures the
-  grader's strictness as much as the agent's consistency.
-
-## Rules
-
-- Report pass^1 and pass^k together, never pass^k alone.
-- Pre-register k and the target with the run. Changing k after seeing results is the same
-  failure as lowering a threshold.
-- Report per segment — language, locale, input class. One segment's reliability says nothing
-  about another.
-- Choose n generously. At n = k the estimate is extremely noisy; the point is a number you can
-  defend.
-- A low pass^k with a healthy pass^1 is a **variance finding, not a quality finding**. Look for
-  the nondeterminism — sampling temperature, seeds, tool timing, retries — before rewriting
-  prompts.
-- Do not quote a reliability figure from a semantic grader that has not been checked against
-  human labels. pass^k amplifies the grader's consistency, including its mistakes.
-
-## Background
-
-pass^k was introduced in τ-bench (Yao et al., 2024).
+- **Independence.** Trials must be clean and independent. Correlated trials—same seed, warm
+  cache, shared module state, or a provider outage across the run—break the assumption and
+  usually *inflate* `pass^k`, making environment-wide failures look like task properties
+  rather than flakes.
+- **Narrow graders.** If only one phrasing counts as success, `pass^k` measures the grader's
+  strictness as much as the agent's consistency.

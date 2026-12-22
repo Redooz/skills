@@ -1,111 +1,112 @@
 ---
 name: eval-diagnosis
 description: >
-  Diagnose why an LLM application is failing before changing anything. Use when a prompt,
-  agent, or eval suite regresses or fails intermittently; when asked "why is this failing",
-  "what should we fix first", or "where do we start with evals"; when triaging traces,
-  naming failure modes, or deciding whether a failure is a comprehension, specification,
-  or generalization gap. Covers trace-based error analysis, saturation, evaluator design,
-  and the analyse-measure-improve loop.
+  Diagnose why an LLM application is failing and tag the gulf (comprehension, specification,
+  or generalization) before changing prompts or architecture. Use when a prompt, agent, or
+  eval suite regresses or fails intermittently, when deciding what to fix first or where to
+  start with evals, or when triaging traces to name failure modes.
 ---
 
 # Diagnose a failing LLM application
 
-## Start here
+A failing application gives you a symptom. Diagnose the gulf from real traces and name the
+observed failure modes before changing a prompt, model, or architecture.
 
-A failing application gives you a symptom. Before you change a prompt, a model, or an
-architecture, find out which gap the symptom comes from. You cannot vibe-check your way to
-understanding: if you cannot name the failure modes, you do not know what to fix.
-
-## Tag the gulf first
+## 1. Tag the gulf
 
 | Gulf | The question it names | What it looks like | First remedy |
 | --- | --- | --- | --- |
-| **Comprehension** | Do we know what users send, and what the pipeline actually does? | A proof of concept that "kind of works"; nobody can name the failure modes; dashboards show numbers with no story | Error analysis on real traces |
-| **Specification** | Does the instruction say what we mean? | Vague or contradictory prompts; the model rambles, guesses, burns tokens | Explicit constraints, positive and negative examples, define the ambiguous word |
+| **Comprehension** | Do we know what users send, and what the pipeline actually does? | A proof of concept that "kind of works"; nobody can name the failure modes; dashboards show numbers with no story | Error analysis on real traces (Step 2) |
+| **Specification** | Does the instruction say what we mean? | Vague or contradictory prompts; the model rambles, guesses, burns tokens | Explicit constraints, positive and negative examples, define ambiguous terms |
 | **Generalization** | Does it hold on the long tail, not just our examples? | Works in the demo; fails on a new input distribution, an edge case, an adversarial user | Decomposition, structured output, retrieval, drift monitoring |
 
-Most failures in a new product are comprehension failures: the team has not looked at enough
-real inputs to know what "good" means. Resist the urge to skip straight to the prompt.
+Most failures in a new product are comprehension gulfs: inspect real inputs to learn what
+"good" means before editing prompts.
 
-## Specification is not generalization
+Distinguish specification from generalization before choosing a lever—symptoms look alike,
+but remedies differ:
 
-The symptoms look alike; the fixes do not.
+- "The prompt never said what 'quick' means" → **specification** (fix the instruction).
+- "The prompt is precise, but the task is too broad for one call" → **generalization** (split
+  the task, add structure or retrieval, change the architecture).
 
-- "The prompt never said what 'quick' means" — **specification**. Fix the instruction.
-- "The prompt is precise, but the task is too broad for one call" — **generalization**. Split
-  the task, add structure, add retrieval, change the architecture.
+_Done when:_ each symptom or failure mode is tagged with one gulf (defaulting to
+comprehension when traces have not yet been inspected).
 
-Rewriting the prompt harder will not fix a task that needs decomposition, and decomposing a
-task will not fix an instruction that was ambiguous. Tag the failure before choosing the lever.
+## 2. Analyse real traces
 
-## Analyse: name the failures
+Run trace-based error analysis to name every observed failure mode:
 
-Error analysis on real traces, with a method rather than an impression.
+1. **Open coding** — read individual traces and write free-form notes on what went wrong, with
+   no categories yet.
+2. **Axial coding** — group notes into named failure modes with counts and concrete exemplars.
+3. **Saturation** — keep sampling until fresh traces stop producing new failure modes (rule of
+   thumb: at least 30 real traces, typically 50, sometimes 100+).
 
-1. **Open coding** — read individual traces and write free-form notes on what went wrong. No
-   categories yet.
-2. **Axial coding** — group the notes into named failure modes, with counts and exemplars.
-3. **Saturation** — keep sampling until new traces stop producing new failure modes. A common
-   rule of thumb: at least 30 examples, typically 50, sometimes 100+.
+Hard rules:
 
-Two hard rules:
+- **Domain experts label.** Keep judgment with the people who know what "good" means; do not
+  outsource labeling.
+- **The unit is the trace.** Inspect individual traces rather than dashboard aggregates, which
+  hide distinct failure modes.
 
-- **Domain experts label.** The people who know what "good" means have to be in the data; do
-  not outsource the judgment.
-- **The unit is the trace, not the aggregate.** A dashboard number cannot tell you which
-  failure it is hiding.
+Starting trick: define "good" by listing concrete user unhappiness first ("allergic ingredient
+present", "instructions unclear", "wrong complexity for the skill level"); the inverse is a
+specification you can write.
 
-A useful starting trick: define good by listing user unhappiness first ("allergic ingredient
-present", "instructions unclear", "wrong complexity for the skill level"). The inverse of that
-list is a specification you can actually write.
+_Done when:_ sampled real traces are coded by domain experts into named failure modes with
+counts, exemplars, and updated gulf tags, and the trace count plus saturation observation
+(fresh traces yielding no new modes under the 30/50/100+ rule of thumb) is recorded before
+building any evaluator.
 
-## Measure: one evaluator per observed failure
+## 3. Measure each observed failure
 
-Each named failure becomes an evaluator. Prefer the cheapest thing that can decide it:
+Build one evaluator per observed failure mode—never for an imagined wish list. Choose the
+cheapest mechanism that can decide it:
 
-- **Reference-free** — check a property without a golden answer. Code assertions are exact,
-  free, and reproducible.
-- **Reference-based** — compare against a golden answer. Useful in CI, less useful on
-  production traces.
-- **LLM-as-judge** — for semantic judgments code cannot express. Only trustworthy once checked
-  against human labels, kept binary rather than graded, and re-checked when the rubric, model,
-  or language changes.
+- **Reference-free** — check a property without a golden answer (code assertions: exact, free,
+  reproducible).
+- **Reference-based** — compare against a golden answer (useful in CI, limited on production
+  traces).
+- **LLM-as-judge** — for semantic judgments code cannot express. Keep verdicts binary rather
+  than graded, validate against human labels before trusting scores, and re-validate whenever
+  the rubric, model, extraction, or language changes. If `grader-calibration` is installed,
+  use it for code-vs-model selection, human agreement, and threshold calibration.
 
-The discipline: measurement is built from observed failures, not from a wish list. Do not build
-an evaluator for a failure nobody has observed. If the judge is unreliable, the measurement
-layer is built on sand, and the whole loop inherits the error.
+Guard against overfitting by evaluating on held-out cases never used to write the rubric or
+prompts, and keep checking that green eval scores still predict real-world quality.
 
-## Improve: one lever at a time
+_Done when:_ every observed failure mode has one cheapest-capable evaluator (zero evaluators
+for unobserved failures), baseline scores are recorded before changes, held-out evaluation
+cases are kept separate from rubric-authoring cases, and every semantic judge is binary and
+validated against human labels.
 
-Change one thing, then re-run the same suite and compare against the baseline. Order by
-cheapest and most attributable:
+## 4. Improve one lever at a time
 
-1. Prompt and specification fixes.
-2. Architecture: decomposition, retrieval, structured output, a stronger model.
-3. Fine-tuning last, only when the simpler levers are exhausted.
+Change one lever, re-run the same evaluation suite, and compare against the recorded baseline.
+Order levers from cheapest and most attributable:
 
-"Improve" is only meaningful against the previous two stages. Without an observed failure and a
-reproducible measure, "it feels better" is not evidence.
+1. Prompt and specification fixes (for specification gulfs).
+2. Architecture: decomposition, retrieval, structured output, or a stronger model (for
+   generalization gulfs).
+3. Fine-tuning last, only after simpler levers are exhausted.
 
-## Where the loop breaks
+For intermittent or stochastic failures, measure reliability across repeated independent
+trials rather than treating one green re-run as proof; if `pass-k-reliability` is installed,
+report `pass^1` and `pass^k` per task and segment.
 
-- **Skipping analyse** — you build evals for imagined failures. The most common failure, and
-  the one that looks like progress.
-- **Measuring without a baseline** — any number reads as an improvement.
-- **Improving without re-running** — the change and the claim are disconnected.
-- **An unvalidated judge** — you are measuring the judge's taste, not the product's quality.
-- **Overfitting to the eval set** — the suite stops predicting real-world quality while the
-  loop keeps reporting green.
-- **Jumping to fine-tuning** — a capability fix for what was a specification problem.
+_Done when:_ exactly one lever changed, the same suite re-ran against the recorded baseline
+(across repeated trials for stochastic failures), and the before/after delta is measured.
 
-## Report
+## 5. Report per axis and segment
 
-Report each axis and each segment separately; never average them into one number. A loop that
-averages is a loop that hides.
+Report each failure axis and each segment separately; never average them into one composite
+number. Include:
 
-## Background
+- Named failure modes with counts, exemplars, and gulf tags
+- Evaluator per failure mode and its validation status
+- The single lever changed
+- Baseline vs. after results per axis and per segment
 
-The three-gulf framing and the analyse-measure-improve lifecycle are taught together in Hamel
-Husain and Shreya Shankar's *AI Evals for Engineers and PMs*. The gulf framing also appears in
-Shankar et al., "Steering Semantic Data Processing with DocWrangler" (arXiv:2504.14764).
+_Done when:_ every observed failure axis and every segment has its own baseline-vs-after
+report with no averaged aggregate hiding regressions.
